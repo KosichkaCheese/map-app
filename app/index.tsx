@@ -1,6 +1,7 @@
 import { useDatabase } from '@/contexts/databaseContext';
+import { useUserLocation } from '@/services/location';
 import { useFocusEffect } from 'expo-router';
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Alert, StyleSheet, Text, View } from 'react-native';
 import Map from "../components/Map";
 import Markers from "../components/Markers";
@@ -8,7 +9,13 @@ import { Marker } from "../types";
 
 export default function Index() {
   const { markers, refreshMarkers, addMarker, isLoading, error } = useDatabase();
+  const { userLocation, error: locationError, updateMarkers } = useUserLocation();
   const [isLoadingMarkers, setIsLoadingMarkers] = useState(true);
+
+
+  useEffect(() => {
+    updateMarkers(markers);
+  }, [markers]);
 
   useFocusEffect(
     useCallback(() => {
@@ -18,12 +25,6 @@ export default function Index() {
         setIsLoadingMarkers(false);
       }
     }, [isLoading]));
-
-  // const loadMarkers = async () => {
-  //   setIsLoadingMarkers(true);
-  //   await getMarkers().then(setMarkers);
-  //   setIsLoadingMarkers(false);
-  // };
 
   const onLongMapPress = async (event: any) => {
     const newMarker: Marker = {
@@ -41,7 +42,7 @@ export default function Index() {
 
   return (
     <View style={styles.container}>
-      <Map onLongPress={onLongMapPress}>
+      <Map onLongPress={onLongMapPress} userLocation={userLocation}>
         <Markers markers={markers} />
       </Map>
       {(isLoading || isLoadingMarkers) && (
@@ -53,6 +54,11 @@ export default function Index() {
       {error && (
         <View style={styles.loading}>
           <Text>Произошла ошибка: {error.message}</Text>
+        </View>
+      )}
+      {locationError && (
+        <View style={styles.loading}>
+          <Text>Ошибка местоположения: {locationError}</Text>
         </View>
       )}
     </View>
