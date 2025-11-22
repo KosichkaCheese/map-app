@@ -23,6 +23,7 @@ export type CarouselProps = {
 export type MapProps = {
     children?: React.ReactNode;
     onLongPress?: (event: any) => void;
+    userLocation?: UserLocation | null;
 }
 
 export type Marker = {
@@ -37,4 +38,9 @@ export type Image = {
     marker_id: number;
     uri: string;
     created_at?: string;
+}
+
+export type UserLocation = {
+    latitude: number;
+    longitude: number;
 }
